@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PORTMAN v2 — ESEGAMES</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:       #080a0f;
+  --s1:       #0d1017;
+  --s2:       #121620;
+  --s3:       #181d28;
+  --border:   #1c2333;
+  --border2:  #242d40;
+  --text:     #cdd6f4;
+  --muted:    #45506a;
+  --muted2:   #6272a4;
+  --green:    #50fa7b;
+  --cyan:     #8be9fd;
+  --yellow:   #f1fa8c;
+  --orange:   #ffb86c;
+  --red:      #ff5555;
+  --pink:     #ff79c6;
+  --purple:   #bd93f9;
+  --mono:     'IBM Plex Mono', monospace;
+  --sans:     'IBM Plex Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -20%, rgba(80,250,123,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(139,233,253,0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ─── */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(8,10,15,0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+}
+
+.logo {
+  font-family: var(--mono); font-size: 13px; font-weight: 700;
+  letter-spacing: 0.25em; color: var(--green);
+  display: flex; align-items: center; gap: 10px;
+}
+
+.logo-dot {
+  width: 7px; height: 7px;
+  background: var(--green); border-radius: 50%;
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0%,100%{ opacity:1; box-shadow: 0 0 6px var(--green); }
+  50%    { opacity:.4; box-shadow: none; }
+}
+
+.header-right { display: flex; align-items: center; gap: 12px; }
+
+.ttl-bar {
+  font-family: var(--mono); font-size: 11px; color: var(--muted2);
+  background: var(--s2); border: 1px solid var(--border2);
+  padding: 3px 10px; border-radius: 4px;
+}
+
+.ttl-bar span { color: var(--green); }
+
+/* ── LAYOUT ─── */
+main {
+  position: relative; z-index: 1;
+  max-width: 1440px; margin: 0 auto;
+  padding: 28px;
+}
+
+/* ── TABS ─── */
+.tabs {
+  display: flex; gap: 2px; margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.tab {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em;
+  padding: 10px 20px; cursor: pointer; border: none;
+  background: none; color: var(--muted); transition: all .15s;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+
+.tab.active { color: var(--green); border-bottom-color: var(--green); }
+.tab:hover:not(.active) { color: var(--text); }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── AUTH OVERLAY ─── */
+#auth-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(8,10,15,0.98);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.auth-box {
+  background: var(--s1); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 44px; width: 400px; max-width: 92vw;
+}
+
+.auth-tag {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .2em;
+  color: var(--green); margin-bottom: 6px;
+}
+
+.auth-box p {
+  font-size: 13px; color: var(--muted2); margin-bottom: 28px; line-height: 1.6;
+}
+
+.field { margin-bottom: 16px; }
+.field label {
+  display: block; font-family: var(--mono); font-size: 10px;
+  letter-spacing: .15em; color: var(--muted); margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.pw-wrap { position: relative; }
+
+input[type=password], input[type=text] {
+  width: 100%; background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 11px 14px; color: var(--text);
+  font-family: var(--mono); font-size: 13px; outline: none;
+  transition: border-color .2s;
+}
+
+input:focus { border-color: var(--green); }
+
+.eye { position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  background:none; border:none; color:var(--muted); cursor:pointer;
+  font-size:14px; padding:2px; }
+
+.auth-err { font-family:var(--mono); font-size:11px; color:var(--red); min-height:16px; margin-top:4px; }
+
+.recovery-link {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  cursor: pointer; text-decoration: underline; margin-top: 8px; display: inline-block;
+}
+
+/* ── BUTTONS ─── */
+.btn {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:9px 18px; border-radius:6px; border:none;
+  font-family:var(--sans); font-size:13px; font-weight:600;
+  cursor:pointer; transition:all .15s; white-space:nowrap;
+}
+
+.btn:disabled { opacity:.35; cursor:not-allowed; }
+.btn-full { width:100%; justify-content:center; padding:13px; margin-top:16px; }
+
+.btn-green  { background:var(--green); color:#000; }
+.btn-green:hover:not(:disabled) { background:#3df06a; }
+
+.btn-ghost  { background:var(--s2); color:var(--text); border:1px solid var(--border2); }
+.btn-ghost:hover:not(:disabled) { background:var(--s3); }
+
+.btn-red    { background:rgba(255,85,85,.14); color:var(--red); border:1px solid rgba(255,85,85,.28); }
+.btn-red:hover:not(:disabled) { background:rgba(255,85,85,.24); }
+
+.btn-orange { background:rgba(255,184,108,.12); color:var(--orange); border:1px solid rgba(255,184,108,.26); }
+.btn-orange:hover:not(:disabled) { background:rgba(255,184,108,.22); }
+
+.btn-cyan   { background:rgba(139,233,253,.1); color:var(--cyan); border:1px solid rgba(139,233,253,.22); }
+.btn-cyan:hover:not(:disabled)  { background:rgba(139,233,253,.18); }
+
+.btn-purple { background:rgba(189,147,249,.1); color:var(--purple); border:1px solid rgba(189,147,249,.22); }
+
+/* ── STATS ─── */
+.stats {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:14px; margin-bottom:28px;
+}
+
+.stat {
+  background:var(--s1); border:1px solid var(--border2);
+  border-radius:10px; padding:20px 22px;
+  position:relative; overflow:hidden;
+}
+
+.stat::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+}
+.stat.s-w::before { background:rgba(205,214,244,.25); }
+.stat.s-g::before { background:var(--green); box-shadow:0 0 12px rgba(80,250,123,.4); }
+.stat.s-y::before { background:var(--yellow); box-shadow:0 0 12px rgba(241,250,140,.4); }
+.stat.s-r::before { background:var(--red); box-shadow:0 0 12px rgba(255,85,85,.4); }
+
+.stat-label { font-family:var(--mono); font-size:10px; letter-spacing:.18em;
+  color:var(--muted); margin-bottom:12px; text-transform:uppercase; }
+.stat-val { font-family:var(--mono); font-size:38px; font-weight:700; line-height:1; }
+.stat-val.g{ color:var(--green); } .stat-val.y{ color:var(--yellow); }
+.stat-val.r{ color:var(--red); }   .stat-val.w{ color:var(--text); }
+
+/* ── TABLE ─── */
+.tbl-wrap {
+  background:var(--s1); border:1px solid var(--border);
+  border-radius:10px; overflow:hidden; margin-bottom:20px;
+}
+
+.tbl-head {
+  padding:14px 20px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+
+.tbl-head h3 { font-family:var(--mono); font-size:12px; letter-spacing:.12em; color:var(--muted2); }
+
+table { width:100%; border-collapse:collapse; }
+
+thead th {
+  font-family:var(--mono); font-size:10px; letter-spacing:.15em;
+  color:var(--muted); text-align:left; padding:12px 20px;
+  border-bottom:1px solid var(--border2); text-transform:uppercase;
+  white-space:nowrap; background:rgba(18,22,32,.6);
+}
+
+tbody tr { border-bottom:1px solid var(--border); transition:background .1s; }
+tbody tr:last-child { border:none; }
+tbody tr:hover { background:rgba(255,255,255,.025); }
+tbody td { padding:14px 20px; font-family:var(--mono); font-size:12px; vertical-align:middle; }
+
+.port-n { font-weight:700; font-size:13px; }
+.c-system  { color:var(--muted); }
+.c-frontend{ color:var(--cyan); }
+.c-backend { color:var(--green); }
+.c-internal{ color:var(--purple); }
+.c-websocket{ color:#50fac8; }
+.c-experimental{ color:var(--orange); }
+.c-microservices{ color:var(--yellow); }
+.c-admin   { color:var(--pink); }
+.c-database{ color:var(--orange); }
+.c-unknown { color:var(--muted); }
+
+/* ── BADGES ─── */
+.badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:2px 7px; border-radius:3px; font-size:10px; font-weight:600;
+  letter-spacing:.06em; text-transform:uppercase; white-space:nowrap;
+}
+
+.b-ok      { background:rgba(80,250,123,.1); color:var(--green); border:1px solid rgba(80,250,123,.22); }
+.b-warn    { background:rgba(255,184,108,.1); color:var(--orange); border:1px solid rgba(255,184,108,.22); }
+.b-unk     { background:rgba(255,255,255,.04); color:var(--muted); border:1px solid var(--border2); }
+.b-sys     { background:rgba(100,110,140,.1); color:var(--muted2); border:1px solid rgba(100,110,140,.2); }
+.b-local   { background:rgba(139,233,253,.08); color:var(--cyan); border:1px solid rgba(139,233,253,.18); font-size:9px; }
+.b-res     { background:rgba(189,147,249,.1); color:var(--purple); border:1px solid rgba(189,147,249,.22); }
+.b-docker  { background:rgba(80,250,123,.07); color:#4dbbff; border:1px solid rgba(77,187,255,.2); }
+.b-pm2     { background:rgba(80,250,123,.07); color:var(--green); border:1px solid rgba(80,250,123,.2); }
+.b-compose { background:rgba(241,250,140,.07); color:var(--yellow); border:1px solid rgba(241,250,140,.2); }
+
+/* ── FIX LOG ─── */
+.fix-log {
+  background:#040507; border:1px solid var(--border);
+  border-radius:8px; padding:18px; font-family:var(--mono); font-size:12px;
+  line-height:1.9; max-height:280px; overflow-y:auto; display:none; margin-bottom:20px;
+}
+.fix-log.show { display:block; }
+.ll-ok     { color:var(--green); }
+.ll-pm2    { color:var(--cyan); }
+.ll-nginx  { color:var(--purple); }
+.ll-fix    { color:var(--orange); }
+.ll-err    { color:var(--red); }
+.ll-reg    { color:var(--yellow); }
+.ll-def    { color:var(--muted2); }
+
+/* ── NEXT PORT WIDGET ─── */
+.next-widget {
+  background:var(--s1); border:1px solid var(--border2);
+  border-radius:10px; padding:22px 24px; margin-bottom:20px;
+}
+.next-widget h3 { font-family:var(--mono); font-size:10px; letter-spacing:.18em;
+  color:var(--muted2); margin-bottom:18px; text-transform:uppercase; }
+.cat-btns { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:0; }
+.cat-btn {
+  padding:8px 16px; border-radius:6px; background:var(--s2);
+  border:1px solid var(--border2); color:var(--muted); font-family:var(--mono);
+  font-size:11px; cursor:pointer; transition:all .15s; letter-spacing:.06em;
+}
+.cat-btn:hover { border-color:var(--border2); color:var(--text); background:var(--s3); }
+.cat-btn.active {
+  border-color:var(--green); color:var(--green); background:rgba(80,250,123,.08);
+  box-shadow:0 0 0 1px rgba(80,250,123,.15);
+}
+.next-result {
+  display:none; background:rgba(80,250,123,.04); border:1px solid rgba(80,250,123,.2);
+  border-radius:8px; padding:20px 24px; align-items:center; gap:24px; margin-top:18px;
+}
+.next-result.show { display:flex; }
+.next-num { font-family:var(--mono); font-size:56px; font-weight:700;
+  color:var(--green); line-height:1; letter-spacing:-.02em;
+  text-shadow:0 0 20px rgba(80,250,123,.3); }
+.next-info .next-cat { font-family:var(--mono); font-size:10px; letter-spacing:.18em;
+  color:var(--green); opacity:.7; text-transform:uppercase; margin-bottom:6px; }
+.next-info .next-range { font-family:var(--mono); font-size:13px; color:var(--text); }
+
+/* ── PANEL HEADER BAR (shared across all tabs) ─── */
+.panel-hdr {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  background:var(--s1); border:1px solid var(--border2); border-radius:8px;
+  padding:12px 18px; margin-bottom:20px;
+}
+.panel-hdr-title {
+  font-family:var(--mono); font-size:10px; letter-spacing:.18em;
+  color:var(--muted2); text-transform:uppercase;
+}
+
+/* ── FORM CARD ─── */
+.form-card {
+  background:var(--s1); border:1px solid var(--border2);
+  border-radius:10px; padding:26px; margin-bottom:20px;
+}
+
+/* ── FORM CONTROLS ─── */
+.form-label {
+  display:block; font-family:var(--mono); font-size:10px;
+  letter-spacing:.15em; color:var(--muted); margin-bottom:6px;
+  text-transform:uppercase;
+}
+.form-input, .form-select {
+  width:100%; background:var(--s2); border:1px solid var(--border2);
+  border-radius:6px; padding:10px 14px; color:var(--text);
+  font-family:var(--mono); font-size:13px; outline:none;
+  transition:border-color .2s;
+}
+.form-input:focus, .form-select:focus { border-color:var(--green); }
+.form-select { cursor:pointer; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.form-field { display:flex; flex-direction:column; }
+
+/* ── CONFIG TABLE ─── */
+.config-tbl { width:100%; border-collapse:collapse; }
+.config-tbl tr { border-bottom:1px solid var(--border); }
+.config-tbl tr:last-child { border:none; }
+.config-tbl td { padding:11px 0; font-family:var(--mono); font-size:12px; }
+.config-tbl td:first-child { color:var(--muted); width:200px; letter-spacing:.04em; }
+.config-tbl td:last-child { color:var(--cyan); }
+
+/* ── WATCHER PANEL ─── */
+.mode-row { display:flex; gap:10px; align-items:center; }
+.mode-btn {
+  padding:11px 28px; border-radius:6px; border:1px solid var(--border2);
+  background:var(--s2); color:var(--muted); font-family:var(--mono);
+  font-size:12px; letter-spacing:.1em; cursor:pointer; transition:all .15s;
+}
+.mode-btn:hover { color:var(--text); border-color:var(--border2); background:var(--s3); }
+.mode-btn.alert.active    { border-color:var(--cyan); color:var(--cyan); background:rgba(139,233,253,.08); box-shadow:0 0 0 1px rgba(139,233,253,.15); }
+.mode-btn.lockdown.active { border-color:var(--red); color:var(--red); background:rgba(255,85,85,.08); box-shadow:0 0 0 1px rgba(255,85,85,.15); }
+.mode-btn.ssh { padding:9px 20px; }
+.mode-btn.ssh.active { border-color:var(--green); color:var(--green); background:rgba(80,250,123,.08); box-shadow:0 0 0 1px rgba(80,250,123,.15); }
+
+/* ── AUDIT LOG ─── */
+.audit-entry {
+  padding:12px 20px; border-bottom:1px solid var(--border);
+  font-family:var(--mono); font-size:11px; display:flex; gap:20px; align-items:flex-start;
+}
+.audit-entry:last-child { border:none; }
+.audit-ts { color:var(--muted); white-space:nowrap; min-width:170px; }
+.audit-ev { color:var(--cyan); min-width:170px; font-weight:600; letter-spacing:.04em; }
+.audit-det { color:var(--muted2); flex:1; word-break:break-all; line-height:1.6; }
+.audit-ev.kill { color:var(--red); }
+.audit-ev.auth { color:var(--yellow); }
+.audit-ev.fix  { color:var(--green); }
+
+/* ── SPINNER ─── */
+@keyframes spin { to { transform:rotate(360deg); } }
+.spinner {
+  width:13px; height:13px;
+  border:2px solid rgba(80,250,123,.2);
+  border-top-color:var(--green); border-radius:50%;
+  animation:spin .7s linear infinite; display:none;
+}
+.loading .spinner { display:inline-block; }
+
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:3px; }
+
+@media(max-width:768px){
+  main { padding:14px; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  thead th, tbody td { padding:10px 12px; }
+  thead th:nth-child(4), tbody td:nth-child(4),
+  thead th:nth-child(5), tbody td:nth-child(5) { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <div class="auth-tag">// PORTMAN v2 AUTH</div>
+    <p>Two-factor login. Password never leaves this browser tab.</p>
+
+    <div id="auth-normal">
+      <div class="field">
+        <label>Portman Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="pw" placeholder="••••••••••••••">
+          <button class="eye" onclick="togglePw('pw')">👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Authenticator Code</label>
+        <input type="text" id="totp" placeholder="000000" maxlength="6" inputmode="numeric">
+      </div>
+      <div class="auth-err" id="auth-err"></div>
+      <button class="btn btn-green btn-full" id="auth-btn" onclick="doAuth()">
+        <span class="spinner" id="auth-sp"></span>
+        AUTHENTICATE
+      </button>
+      <div style="text-align:center; margin-top:12px;">
+        <span class="recovery-link" onclick="toggleRecovery()">Use recovery code</span>
+      </div>
+    </div>
+
+    <div id="auth-recovery" style="display:none">
+      <div class="field">
+        <label>Portman Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="rpw" placeholder="••••••••••••••">
+          <button class="eye" onclick="togglePw('rpw')">👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Recovery Code</label>
+        <input type="text" id="rcode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX">
+      </div>
+      <div class="auth-err" id="rauth-err"></div>
+      <button class="btn btn-orange btn-full" onclick="doRecoveryAuth()">
+        <span class="spinner"></span> USE RECOVERY CODE
+      </button>
+      <div style="text-align:center; margin-top:12px;">
+        <span class="recovery-link" onclick="toggleRecovery()">← Back to normal login</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo"><div class="logo-dot"></div>PORTMAN</div>
+  <div class="header-right">
+    <div class="ttl-bar" id="ttl-session" style="display:none">
+      SESSION <span id="ttl-s-val">--</span>
+    </div>
+    <button class="btn btn-ghost" id="refresh-btn" style="display:none; font-size:11px;" onclick="loadPorts()">↻ Scan</button>
+    <button class="btn btn-ghost" id="logout-btn" style="display:none; font-size:11px;" onclick="doLogout()">Logout</button>
+  </div>
+</header>
+
+<!-- RESTART-PENDING BANNER — shown when a saved change needs a server restart -->
+<div id="restart-banner" style="display:none; align-items:center; gap:12px; padding:10px 24px;
+  background:#3B2A00; border-bottom:1px solid #6b4e00; font-size:13px; color:#FFC94B;">
+  <span style="flex:1">⚠ Some changes are not fully active — restart the server to apply them.</span>
+  <button class="btn" id="restart-now-btn" style="font-size:12px; background:#FFC94B; color:#3B2A00; border:none;"
+    onclick="doServerRestart()">Restart server</button>
+  <button class="btn btn-ghost" style="font-size:12px" onclick="document.getElementById('restart-banner').style.display='none'">✕</button>
+</div>
+
+<!-- MAIN -->
+<main id="app" style="display:none">
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('ports', this)">Ports</button>
+    <button class="tab" onclick="switchTab('apps', this)">Registry</button>
+    <button class="tab" onclick="switchTab('deploy', this)">Deploy</button>
+    <button class="tab" onclick="switchTab('database', this)">Database</button>
+    <button class="tab" onclick="switchTab('watcher', this)">Watcher</button>
+    <button class="tab" onclick="switchTab('audit', this)">Audit Log</button>
+    <button class="tab" onclick="switchTab('settings', this)">Settings</button>
+  </div>
+
+  <!-- ── PORTS PANEL ── -->
+  <div class="panel active" id="panel-ports">
+    <div class="stats">
+      <div class="stat s-w"><div class="stat-label">Total Active</div><div class="stat-val w" id="st-total">—</div></div>
+      <div class="stat s-g"><div class="stat-label">Correct Range</div><div class="stat-val g" id="st-ok">—</div></div>
+      <div class="stat s-y"><div class="stat-label">Wrong Range</div><div class="stat-val y" id="st-warn">—</div></div>
+      <div class="stat s-r"><div class="stat-label">Unregistered</div><div class="stat-val r" id="st-unk">—</div></div>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center; margin-bottom:16px; flex-wrap:wrap;
+      background:var(--s1); border:1px solid var(--border2); border-radius:8px; padding:12px 18px;">
+      <span style="font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--muted2); flex:1">// ACTIVE PORTS</span>
+      <button class="btn btn-red" id="fix-btn" onclick="runFix()" disabled>
+        <span class="spinner" id="fix-sp"></span>⚡ One-Click Fix
+      </button>
+    </div>
+
+    <div class="fix-log" id="fix-log"></div>
+
+    <div class="tbl-wrap">
+      <div class="tbl-head">
+        <h3>PORT SCAN</h3>
+        <span id="scan-ts" style="font-family:var(--mono); font-size:11px; color:var(--muted)"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Port</th><th>App</th><th>Runtime</th><th>Category</th>
+            <th>Scope</th><th>Status</th><th>Suggestion</th><th></th>
+          </tr></thead>
+          <tbody id="ports-tbody">
+            <tr><td colspan="8" style="text-align:center; padding:40px; color:var(--muted); font-family:var(--mono); font-size:12px;">
+              Scanning ports…
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="next-widget">
+      <h3>// Next Available Port</h3>
+      <div class="cat-btns" id="cat-btns"></div>
+      <div class="next-result" id="next-result" style="display:none">
+        <div class="next-num" id="next-num">—</div>
+        <div class="next-info" style="flex:1">
+          <div class="next-cat" id="next-cat">—</div>
+          <div class="next-range" id="next-range">—</div>
+        </div>
+        <button class="btn btn-ghost" onclick="copyPort()">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── REGISTRY PANEL ── -->
+  <div class="panel" id="panel-apps">
+    <div class="panel-hdr">
+      <span class="panel-hdr-title">// App Registry</span>
+      <button class="btn btn-cyan" onclick="loadApps()">↻ Refresh</button>
+    </div>
+    <div class="tbl-wrap">
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>App</th><th>Port</th><th>Category</th><th>Runtime</th>
+            <th>Language</th><th>Status</th><th>Registered</th><th></th>
+          </tr></thead>
+          <tbody id="apps-tbody">
+            <tr><td colspan="8" style="text-align:center; padding:48px; color:var(--muted); font-family:var(--mono); font-size:12px;">Click Refresh to load registry</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ── DEPLOY PANEL ── -->
+  <div class="panel" id="panel-deploy">
+    <div class="panel-hdr">
+      <span class="panel-hdr-title">// Deploy App</span>
+    </div>
+
+    <div class="form-card">
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label">Deploy Type</label>
+          <select id="deploy-type" class="form-select">
+            <option value="pm2">PM2 (Node.js app)</option>
+            <option value="docker">Docker Compose</option>
+            <option value="static">Static (React/Vue dist/)</option>
+          </select>
+        </div>
+        <div class="form-field" id="deploy-cat-field">
+          <label class="form-label">Category</label>
+          <select id="deploy-cat" class="form-select">
+            <option value="backend">backend (4000-4999)</option>
+            <option value="frontend">frontend (3000-3099)</option>
+            <option value="internal">internal (5000-5099)</option>
+            <option value="websocket">websocket (6000-6099)</option>
+            <option value="experimental">experimental (7000-7099)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field" id="deploy-name-field">
+          <label class="form-label">App Name (PM2 process name)</label>
+          <input type="text" id="deploy-name" class="form-input" placeholder="ese-mailer">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Domain <span id="domain-optional-hint" style="color:var(--muted2);font-size:10px;font-weight:400;">(optional for portman run)</span></label>
+          <input type="text" id="deploy-domain" class="form-input" placeholder="api.esetech.cloud">
+        </div>
+      </div>
+
+      <div class="form-field" style="margin-bottom:20px;">
+        <label class="form-label">App Directory (absolute path e.g. /home/youruser/apps/myapp)</label>
+        <input type="text" id="deploy-dir" class="form-input" placeholder="/home/faithfultennyson/apps/myapp">
+      </div>
+
+      <div id="deploy-checklist" style="background:rgba(139,233,253,.05); border:1px solid rgba(139,233,253,.14); border-radius:8px; padding:14px 18px; margin-bottom:22px; font-family:var(--mono); font-size:11px; color:var(--cyan); line-height:2;">
+        <div style="color:var(--muted2); margin-bottom:6px; letter-spacing:.12em; font-size:10px;">PRE-DEPLOY CHECKLIST</div>
+        <div id="check-pm2">✓ npm install already run in app directory</div>
+        <div id="check-env">✓ .env file configured in app directory</div>
+        <div id="check-dns">✓ DNS A record added in Cloudflare pointing to this VPS</div>
+        <div id="check-docker" style="display:none">✓ Docker image tested locally</div>
+        <div id="check-static" style="display:none">✓ npm run build already executed (dist/ folder exists)</div>
+      </div>
+
+      <button class="btn btn-green" id="deploy-btn" onclick="runDeploy()" style="width:100%; justify-content:center; padding:14px; font-size:14px;">
+        <span class="spinner" id="deploy-sp"></span>
+        Deploy
+      </button>
+    </div>
+
+    <div class="fix-log" id="deploy-log" style="display:none;"></div>
+  </div>
+
+  <!-- ── DATABASE PANEL ── -->
+  <div class="panel" id="panel-database">
+    <div class="panel-hdr">
+      <span class="panel-hdr-title">// Database Management</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px;">
+
+      <!-- Create DB -->
+      <div class="form-card" style="margin-bottom:0">
+        <div style="font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--cyan); margin-bottom:18px; text-transform:uppercase;">Create Database</div>
+
+        <div class="form-field" style="margin-bottom:14px;">
+          <label class="form-label">Type</label>
+          <select id="db-type" class="form-select" onchange="onDbTypeChange()">
+            <option value="postgres">PostgreSQL</option>
+            <option value="mysql">MySQL</option>
+            <option value="redis">Redis</option>
+          </select>
+        </div>
+
+        <div id="db-sql-fields">
+          <div class="form-field" style="margin-bottom:12px;">
+            <label class="form-label">Database Name</label>
+            <input type="text" id="db-name" class="form-input" placeholder="myapp_db">
+          </div>
+          <div class="form-field" style="margin-bottom:12px;">
+            <label class="form-label">DB Username</label>
+            <input type="text" id="db-user" class="form-input" placeholder="myapp_user">
+          </div>
+          <div class="form-field" style="margin-bottom:18px;">
+            <label class="form-label">Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="db-password" class="form-input" placeholder="strong password" style="padding-right:40px;">
+              <button class="eye" onclick="togglePw('db-password')">👁</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="db-redis-fields" style="display:none; margin-bottom:18px;">
+          <div class="form-field">
+            <label class="form-label">App Name</label>
+            <input type="text" id="db-redis-app" class="form-input" placeholder="ese-mailer">
+          </div>
+        </div>
+
+        <button class="btn btn-cyan" onclick="createDb()" style="width:100%; justify-content:center;">
+          <span class="spinner" id="db-create-sp"></span>
+          Create Database
+        </button>
+      </div>
+
+      <!-- DB List -->
+      <div class="form-card" style="margin-bottom:0">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+          <span style="font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--cyan); text-transform:uppercase;">Registered Databases</span>
+          <button class="btn btn-ghost" style="padding:6px 12px; font-size:11px;" onclick="loadDbList()">↻ Refresh</button>
+        </div>
+        <div id="db-list-content" style="font-family:var(--mono); font-size:12px; color:var(--muted2);">
+          Click refresh to load
+        </div>
+      </div>
+    </div>
+
+    <div class="fix-log" id="db-result" style="display:none;"></div>
+
+    <div id="db-connections" style="display:none; background:var(--s1); border:1px solid rgba(80,250,123,.2); border-radius:10px; padding:22px; margin-top:4px;">
+      <div style="font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--green); margin-bottom:16px; text-transform:uppercase;">Connection Strings</div>
+      <div style="margin-bottom:12px;">
+        <div class="form-label" style="margin-bottom:6px;">For PM2 / Host Apps</div>
+        <div style="background:var(--s2); border:1px solid var(--border2); border-radius:6px; padding:10px 14px; font-family:var(--mono); font-size:12px; color:var(--text); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <span id="conn-pm2" style="word-break:break-all; flex:1;"></span>
+          <button class="btn btn-ghost" style="padding:4px 10px; font-size:10px; flex-shrink:0;" onclick="copyText('conn-pm2')">Copy</button>
+        </div>
+      </div>
+      <div>
+        <div class="form-label" style="margin-bottom:6px;">For Docker Apps</div>
+        <div style="background:var(--s2); border:1px solid var(--border2); border-radius:6px; padding:10px 14px; font-family:var(--mono); font-size:12px; color:var(--text); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <span id="conn-docker" style="word-break:break-all; flex:1;"></span>
+          <button class="btn btn-ghost" style="padding:4px 10px; font-size:10px; flex-shrink:0;" onclick="copyText('conn-docker')">Copy</button>
+        </div>
+      </div>
+      <div id="conn-note" style="font-family:var(--mono); font-size:11px; color:var(--yellow); margin-top:14px; line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <!-- ── WATCHER PANEL ── -->
+  <div class="panel" id="panel-watcher">
+    <!-- Degraded-mode banner — shown when running without OS capabilities -->
+    <div id="cap-banner" style="display:none; background:rgba(255,184,108,.06); border:1px solid rgba(255,184,108,.3);
+      border-radius:8px; padding:14px 18px; margin-bottom:18px; font-family:var(--mono); font-size:12px;
+      color:var(--orange); line-height:1.7;">
+      ⚠ Running without OS capabilities — PID attribution and lockdown unavailable.<br>
+      Run <code style="color:var(--cyan);">portma install-service</code> to enable full functionality.
+    </div>
+
+    <div class="panel-hdr" style="margin-bottom:16px;">
+      <span class="panel-hdr-title">// Watcher Mode</span>
+      <span id="mode-desc" style="font-family:var(--mono); font-size:11px; color:var(--muted2);"></span>
+    </div>
+
+    <div class="form-card">
+      <div class="mode-row" style="margin-bottom:0;">
+        <button class="mode-btn alert" id="mode-alert" onclick="setMode('alert')">ALERT</button>
+        <button class="mode-btn lockdown" id="mode-lockdown" onclick="setMode('lockdown')">LOCKDOWN</button>
+      </div>
+    </div>
+
+    <div class="panel-hdr" style="margin-bottom:16px;">
+      <span class="panel-hdr-title">// Watcher Config</span>
+    </div>
+
+    <div class="form-card" style="margin-bottom:0;">
+      <table class="config-tbl">
+        <tr><td>Poll interval</td><td>15 seconds</td></tr>
+        <tr><td>Grace period</td><td>60 seconds before kill</td></tr>
+        <tr><td>Scan method</td><td>OS capabilities (CAP_NET_ADMIN)</td></tr>
+        <tr><td>Kill method</td><td>OS capabilities (CAP_KILL) — lockdown only</td></tr>
+        <tr><td>Alert delivery</td><td>Ntfy.sh push notifications</td></tr>
+        <tr><td>Audit log</td><td>~/.portman/audit.log (append-only)</td></tr>
+      </table>
+    </div>
+
+    <div class="panel-hdr" style="margin-top:20px; margin-bottom:12px;">
+      <span class="panel-hdr-title">// SSH Login Alerts</span>
+      <span id="ssh-alert-desc" style="font-family:var(--mono); font-size:11px; color:var(--muted2);"></span>
+    </div>
+
+    <div class="form-card" style="margin-bottom:0;">
+      <div class="mode-row" style="margin-bottom:12px;">
+        <button class="mode-btn ssh" id="ssh-new" onclick="setSshLoginAlerts('new')">NEW IPs</button>
+        <button class="mode-btn ssh" id="ssh-all" onclick="setSshLoginAlerts('all')">ALL</button>
+        <button class="mode-btn ssh" id="ssh-off" onclick="setSshLoginAlerts('off')">OFF</button>
+      </div>
+      <div style="font-family:var(--mono); font-size:11px; color:var(--muted2); line-height:1.7;">
+        Alerts on <b>successful</b> SSH logins to any VPS user. <b>NEW IPs</b> = only logins from
+        an IP you haven't used before (root escalates to danger). <b>ALL</b> = every login.
+        <b>OFF</b> disables it. Failed logins always alert regardless of this setting.
+      </div>
+    </div>
+
+    <div class="panel-hdr" style="margin-top:20px; margin-bottom:12px;">
+      <span class="panel-hdr-title">// Ignored Ports</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost" style="padding:5px 12px; font-size:11px;" onclick="autoIgnore()">⚡ Auto-detect</button>
+        <button class="btn btn-ghost" style="padding:5px 12px; font-size:11px;" onclick="loadIgnoredPorts()">↻ Refresh</button>
+      </div>
+    </div>
+
+    <div class="form-card" style="margin-bottom:0;">
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="number" id="ignore-port-input" placeholder="Port number" style="background:var(--s2); border:1px solid var(--border2); border-radius:6px; padding:8px 12px; color:var(--text); font-family:var(--mono); font-size:12px; outline:none; width:140px;">
+        <input type="text" id="ignore-reason-input" placeholder="Reason (optional)" style="background:var(--s2); border:1px solid var(--border2); border-radius:6px; padding:8px 12px; color:var(--text); font-family:var(--mono); font-size:12px; outline:none; flex:1;">
+        <button class="btn btn-ghost" onclick="addIgnorePort()">Ignore</button>
+      </div>
+      <div id="ignored-ports-list" style="font-family:var(--mono); font-size:12px; color:var(--muted2); min-height:32px;">
+        Click Refresh to load
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS PANEL ── -->
+  <div class="panel" id="panel-settings">
+    <div class="panel-hdr" style="margin-bottom:16px;">
+      <span class="panel-hdr-title">// Settings</span>
+    </div>
+
+    <!-- SSL / Certbot -->
+    <div class="panel-hdr" style="margin-bottom:12px; margin-top:4px;">
+      <span class="panel-hdr-title" style="font-size:11px; letter-spacing:.14em; color:var(--muted2);">SSL / CERTBOT</span>
+    </div>
+    <div class="form-card" style="margin-bottom:20px;">
+      <div class="form-field" style="margin-bottom:12px;">
+        <label class="form-label">SSL Email <span style="color:var(--muted2); font-weight:400; font-size:10px;">— used by Let's Encrypt for certificate notifications (optional)</span></label>
+        <div style="display:flex; gap:8px;">
+          <input type="email" id="settings-ssl-email" class="form-input" placeholder="your@email.com" style="flex:1;">
+          <button class="btn btn-cyan" onclick="saveSetting('ssl-email', document.getElementById('settings-ssl-email').value.trim())">Save</button>
+        </div>
+        <div id="settings-ssl-email-status" style="font-family:var(--mono); font-size:11px; margin-top:6px; min-height:16px;"></div>
+      </div>
+      <div style="font-family:var(--mono); font-size:11px; color:var(--muted2); line-height:1.7;">
+        If not set, certbot registers without an email using <code style="color:var(--cyan);">--register-unsafely-without-email</code>.<br>
+        Setting an email enables certificate expiry reminders from Let's Encrypt.
+      </div>
+    </div>
+
+    <!-- VPS -->
+    <div class="panel-hdr" style="margin-bottom:12px;">
+      <span class="panel-hdr-title" style="font-size:11px; letter-spacing:.14em; color:var(--muted2);">VPS</span>
+    </div>
+    <div class="form-card" style="margin-bottom:20px;">
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label">VPS IPv4</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="settings-vps-ip" class="form-input" placeholder="1.2.3.4" style="flex:1;">
+            <button class="btn btn-cyan" onclick="saveSetting('vps-ip', document.getElementById('settings-vps-ip').value.trim())">Save</button>
+          </div>
+          <div id="settings-vps-ip-status" style="font-family:var(--mono); font-size:11px; margin-top:6px; min-height:16px;"></div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">VPS IPv6 <span style="color:var(--muted2); font-weight:400; font-size:10px;">(optional)</span></label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="settings-vps-ipv6" class="form-input" placeholder="2a00:xxxx::1" style="flex:1;">
+            <button class="btn btn-cyan" onclick="saveSetting('vps-ipv6', document.getElementById('settings-vps-ipv6').value.trim())">Save</button>
+          </div>
+          <div id="settings-vps-ipv6-status" style="font-family:var(--mono); font-size:11px; margin-top:6px; min-height:16px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="panel-hdr" style="margin-bottom:12px;">
+      <span class="panel-hdr-title" style="font-size:11px; letter-spacing:.14em; color:var(--muted2);">NOTIFICATIONS</span>
+    </div>
+    <div class="form-card" style="margin-bottom:20px;">
+      <div class="form-field" style="margin-bottom:12px;">
+        <label class="form-label">Ntfy Base URL <span style="color:var(--muted2); font-weight:400; font-size:10px;">(default: https://ntfy.sh)</span></label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="settings-ntfy-url" class="form-input" placeholder="https://ntfy.sh" style="flex:1;">
+          <button class="btn btn-cyan" onclick="saveSetting('ntfy-url', document.getElementById('settings-ntfy-url').value.trim())">Save</button>
+        </div>
+        <div id="settings-ntfy-url-status" style="font-family:var(--mono); font-size:11px; margin-top:6px; min-height:16px;"></div>
+      </div>
+      <div style="display:flex; align-items:flex-start; gap:10px; padding:12px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:6px; margin-top:4px;">
+        <span style="font-size:16px; flex-shrink:0; margin-top:1px;">🔐</span>
+        <div style="font-size:12px; color:var(--muted2); line-height:1.6;">
+          <strong style="color:var(--text2); display:block; margin-bottom:2px;">E2E encryption &amp; HMAC keys are managed via QR pairing.</strong>
+          Run <code style="font-family:var(--mono); font-size:11px; background:var(--bg); padding:1px 5px; border-radius:3px; color:var(--cyan);">portman guard-pairing</code> on your server to generate a pairing QR code, then scan it with the Portman Guard app or the comms-test tool.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Devices -->
+  <div class="panel-hdr" style="margin-bottom:12px; margin-top:4px;">
+    <span class="panel-hdr-title" style="font-size:11px; letter-spacing:.14em; color:var(--muted2);">PAIRED DEVICES</span>
+  </div>
+  <div class="form-card" style="margin-bottom:20px;">
+    <div class="form-field" style="margin-bottom:12px;">
+      <label class="form-label">Device Name</label>
+      <input type="text" id="mobile-pair-name" class="form-input" placeholder="e.g. Browser Test, iPhone, Tablet">
+    </div>
+    <div class="form-field" style="margin-bottom:12px;">
+      <label class="form-label">Ed25519 Public Key <span style="color:var(--muted2); font-weight:400; font-size:10px;">— copy from Guard app or comms-test</span></label>
+      <input type="text" id="mobile-pair-pubkey" class="form-input" placeholder="ed25519:BASE64== or raw base64">
+      <div style="font-family:var(--mono); font-size:10px; color:var(--muted2); margin-top:4px;">
+        CLI equivalent: <code style="color:var(--cyan);">portman mobile-pair --pubkey "KEY_HERE" --name "Device Name"</code>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="btn btn-cyan" onclick="pairMobileDevice()">Pair Device</button>
+      <span id="mobile-pair-status" style="font-family:var(--mono); font-size:11px; min-height:16px;"></span>
+    </div>
+    <div id="mobile-devices-list" style="margin-top:16px;"></div>
+  </div>
+  </div>
+
+  <!-- ── AUDIT PANEL ── -->
+  <div class="panel" id="panel-audit">
+    <div class="panel-hdr">
+      <span class="panel-hdr-title">// Audit Log — last 100 entries</span>
+      <button class="btn btn-ghost" onclick="loadAudit()">↻ Refresh</button>
+    </div>
+    <div class="tbl-wrap" id="audit-wrap">
+      <div style="text-align:center; padding:48px; color:var(--muted); font-family:var(--mono); font-size:12px;">
+        Click Refresh to load audit log
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── State ─────────────────────────────────────────────────────
+let TOKEN      = sessionStorage.getItem('pm_token') || null;
+let portData   = [];
+let suggestMap = {};
+let ttlTimer   = null;
+
+const RANGES = {
+  frontend:     { start:3000, end:3099, label:'Frontend (3000-3099)' },
+  backend:      { start:4000, end:4999, label:'Backend (4000-4999)' },
+  internal:     { start:5000, end:5099, label:'Internal (5000-5099)' },
+  websocket:    { start:6000, end:6099, label:'WebSocket (6000-6099)' },
+  experimental: { start:7000, end:7099, label:'Experimental (7000-7099)' },
+  microservices:{ start:8000, end:8099, label:'Microservices (8000-8099)' },
+  admin:        { start:9000, end:9099, label:'Admin (9000-9099)' },
+};
+
+// ── Helpers ───────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+const _VALID_CATS = new Set(['frontend','backend','internal','websocket','experimental','microservices','admin','system','unknown']);
+function safeCat(c) { return _VALID_CATS.has(c) ? c : 'unknown'; }
+
+function togglePw(id) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function toggleRecovery() {
+  const n = document.getElementById('auth-normal');
+  const r = document.getElementById('auth-recovery');
+  n.style.display = n.style.display === 'none' ? 'block' : 'none';
+  r.style.display = r.style.display === 'none' ? 'block' : 'none';
+}
+
+async function api(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    headers: {
+      'Content-Type':      'application/json',
+      'x-portman-token':   TOKEN || '',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  // Any response flagged restartRequired shows the restart banner
+  if (data && data.restartRequired) {
+    document.getElementById('restart-banner').style.display = 'flex';
+  }
+  return data;
+}
+
+async function doServerRestart() {
+  const btn = document.getElementById('restart-now-btn');
+  btn.disabled = true; btn.textContent = 'Restarting…';
+  try { await api('POST', '/api/server/restart'); } catch { /* connection drops as server exits */ }
+  // Poll until the new server is up, then reload (session is gone — login again)
+  const poll = setInterval(async () => {
+    try {
+      const r = await fetch('/api/auth/status');
+      if (r.ok) { clearInterval(poll); location.reload(); }
+    } catch { /* still restarting */ }
+  }, 1000);
+  setTimeout(() => { clearInterval(poll); location.reload(); }, 15000); // give up and reload anyway
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+
+  if (name === 'audit') loadAudit();
+  if (name === 'apps')  loadApps();
+  if (name === 'watcher') { loadWatcherStatus(); loadIgnoredPorts(); }
+  if (name === 'settings') loadSettingsValues();
+}
+
+// ── Auth ──────────────────────────────────────────────────────
+async function doAuth() {
+  // Password sent EXACTLY as typed — spaces can be part of the password.
+  // Only the TOTP code is trimmed (always 6 digits).
+  const pw   = document.getElementById('pw').value;
+  const totp = document.getElementById('totp').value.trim();
+  if (!pw || !totp) { document.getElementById('auth-err').textContent = 'Both fields required.'; return; }
+
+  const btn = document.getElementById('auth-btn');
+  btn.classList.add('loading'); btn.disabled = true;
+  document.getElementById('auth-err').textContent = '';
+
+  try {
+    const res = await api('POST', '/api/auth', { password: pw, totp });
+    TOKEN = res.token;
+    sessionStorage.setItem('pm_token', TOKEN);
+    onAuthenticated(res.expiresIn);
+  } catch(e) {
+    document.getElementById('auth-err').textContent = e.message;
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+async function doRecoveryAuth() {
+  const pw   = document.getElementById('rpw').value;
+  const code = document.getElementById('rcode').value.trim();
+  try {
+    const res = await api('POST', '/api/auth', { password: pw, totp: code, useRecovery: true });
+    TOKEN = res.token;
+    sessionStorage.setItem('pm_token', TOKEN);
+    onAuthenticated(res.expiresIn);
+  } catch(e) {
+    document.getElementById('rauth-err').textContent = e.message;
+  }
+}
+
+function onAuthenticated(expiresIn) {
+  document.getElementById('auth-overlay').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('refresh-btn').style.display = 'inline-flex';
+  document.getElementById('logout-btn').style.display = 'inline-flex';
+  document.getElementById('ttl-session').style.display = 'block';
+
+  startTTLTimer(expiresIn);
+  buildCatButtons();
+  // Scanning + lockdown use OS capabilities now — no sudo session to unlock.
+  loadPorts();
+}
+
+function startTTLTimer(initial) {
+  let secs = initial;
+  const el = document.getElementById('ttl-s-val');
+  if (ttlTimer) clearInterval(ttlTimer);
+  ttlTimer = setInterval(() => {
+    secs--;
+    if (secs <= 0) { clearInterval(ttlTimer); TOKEN = null; sessionStorage.removeItem('pm_token'); showAuthOverlay(); return; }
+    const m = Math.floor(secs/60), s = secs%60;
+    el.textContent = `${m}m${s < 10 ? '0'+s : s}s`;
+  }, 1000);
+}
+
+function showAuthOverlay() {
+  document.getElementById('auth-overlay').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('refresh-btn').style.display = 'none';
+  document.getElementById('logout-btn').style.display = 'none';
+  document.getElementById('ttl-session').style.display = 'none';
+}
+
+async function doLogout() {
+  try { await api('POST', '/api/auth/logout'); } catch {}
+  TOKEN = null; sessionStorage.removeItem('pm_token');
+  if (ttlTimer) clearInterval(ttlTimer);
+  showAuthOverlay();
+}
+
+// ── Ports panel ───────────────────────────────────────────────
+async function loadPorts() {
+  document.getElementById('scan-ts').textContent = 'Scanning…';
+  document.getElementById('fix-btn').disabled = true;
+  try {
+    const { ports } = await api('GET', '/api/ports');
+    portData = ports;
+    buildSuggestMap();
+    renderPorts();
+    renderStats();
+    document.getElementById('scan-ts').textContent = 'Last scan: ' + new Date().toLocaleTimeString();
+    document.getElementById('fix-btn').disabled = false;
+  } catch(e) {
+    document.getElementById('scan-ts').textContent = 'Scan failed: ' + e.message;
+  }
+}
+
+function buildSuggestMap() {
+  suggestMap = {};
+  const used = new Set(portData.map(p => p.port));
+  const alloc = new Set(used);
+  for (const p of portData) {
+    if (p.status !== 'wrong_range' || !p.expectedCategory) continue;
+    const r = RANGES[p.expectedCategory];
+    if (!r) continue;
+    for (let port = r.start; port <= r.end; port++) {
+      if (!alloc.has(port)) { suggestMap[p.port] = port; alloc.add(port); break; }
+    }
+  }
+}
+
+function renderPorts() {
+  const tb = document.getElementById('ports-tbody');
+  if (!portData.length) {
+    tb.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:40px; color:var(--muted); font-family:var(--mono); font-size:12px;">No active ports found</td></tr>`;
+    return;
+  }
+
+  tb.innerHTML = portData.map(p => {
+    const cat   = safeCat(p.category);
+    const rtBadge = p.runtime === 'docker' ? '<span class="badge b-docker">docker</span>'
+                  : p.runtime === 'compose' ? '<span class="badge b-compose">compose</span>'
+                  : p.runtime === 'pm2'     ? '<span class="badge b-pm2">pm2</span>'
+                  : p.isSystem ? '<span class="badge b-sys">system</span>'
+                  : '<span class="badge b-unk">—</span>';
+
+    const statusBadge = p.isSystem ? '<span class="badge b-sys">system</span>'
+      : p.status === 'ok'          ? '<span class="badge b-ok">✓ ok</span>'
+      : p.status === 'wrong_range' ? '<span class="badge b-warn">⚠ range</span>'
+      : '<span class="badge b-unk">? new</span>';
+
+    const suggest = suggestMap[p.port];
+    const suggestCell = (!p.isSystem && p.status === 'wrong_range' && suggest)
+      ? `<span style="color:var(--orange)">${p.port}</span> <span style="color:var(--muted)">→</span> <span style="color:var(--green);font-weight:700">${suggest}</span>`
+      : '<span style="color:var(--muted)">—</span>';
+
+    const fixBtn = (!p.isSystem && p.status === 'wrong_range' && p.appName && suggest)
+      ? `<button class="btn btn-orange" style="padding:4px 10px; font-size:10px;" onclick="fixSingle('${esc(p.appName)}',${suggest})">Fix</button>`
+      : '';
+
+    const scopeBadge = p.isLocal
+      ? '<span class="badge b-local">localhost</span>'
+      : '<span style="color:var(--muted); font-size:10px">public</span>';
+
+    return `<tr>
+      <td><span class="port-n c-${cat}">${p.port}</span></td>
+      <td>${p.appName ? esc(p.appName) : `<span style="color:var(--muted)">${esc(p.procName)||'—'}</span>`}</td>
+      <td>${rtBadge}</td>
+      <td><span style="font-size:11px; color:var(--muted2)">${cat}</span></td>
+      <td>${scopeBadge}</td>
+      <td>${statusBadge}</td>
+      <td style="font-family:var(--mono); font-size:11px">${suggestCell}</td>
+      <td>${fixBtn}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderStats() {
+  const ns = portData.filter(p => !p.isSystem);
+  document.getElementById('st-total').textContent = portData.length;
+  document.getElementById('st-ok').textContent    = ns.filter(p => p.status==='ok').length;
+  document.getElementById('st-warn').textContent  = ns.filter(p => p.status==='wrong_range').length;
+  document.getElementById('st-unk').textContent   = ns.filter(p => p.status==='unregistered').length;
+}
+
+async function runFix() {
+  const btn = document.getElementById('fix-btn');
+  btn.classList.add('loading'); btn.disabled = true;
+  showLog(['[portman] Running full fix pass…']);
+  try {
+    const { log } = await api('POST', '/api/fix');
+    showLog(log);
+    await loadPorts();
+  } catch(e) {
+    showLog([`[error] ${e.message}`]);
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+async function fixSingle(appName, newPort) {
+  showLog([`[portman] Fixing ${appName} → ${newPort}…`]);
+  try {
+    const { log } = await api('POST', '/api/fix/single', { name: appName, newPort });
+    showLog(log);
+    await loadPorts();
+  } catch(e) {
+    showLog([`[error] ${e.message}`]);
+  }
+}
+
+function showLog(lines) {
+  const el = document.getElementById('fix-log');
+  el.classList.add('show');
+  el.innerHTML = lines.map(l => {
+    const cls = l.startsWith('[ok]')     ? 'll-ok'
+              : l.startsWith('[pm2]')    ? 'll-pm2'
+              : l.startsWith('[nginx]')  ? 'll-nginx'
+              : l.startsWith('[fix]')    ? 'll-fix'
+              : l.startsWith('[error]')  ? 'll-err'
+              : l.startsWith('[registry]')? 'll-reg'
+              : 'll-def';
+    return `<div class="${cls}">${esc(l)}</div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── Category buttons ──────────────────────────────────────────
+function buildCatButtons() {
+  const c = document.getElementById('cat-btns');
+  c.innerHTML = Object.entries(RANGES).map(([key, r]) =>
+    `<button class="cat-btn" data-cat="${key}" onclick="getNextPort('${key}', this)">${r.label}</button>`
+  ).join('');
+}
+
+async function getNextPort(cat, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  try {
+    const { port, range } = await api('GET', `/api/ports/next?category=${cat}`);
+    document.getElementById('next-num').textContent   = port;
+    document.getElementById('next-cat').textContent   = cat.toUpperCase();
+    document.getElementById('next-range').textContent = `Range: ${range.start}–${range.end} · ${range.label}`;
+    document.getElementById('next-result').classList.add('show');
+  } catch(e) {
+    document.getElementById('next-num').textContent = '!';
+    document.getElementById('next-cat').textContent = e.message;
+    document.getElementById('next-result').classList.add('show');
+  }
+  document.getElementById('next-result').style.display = 'flex';
+}
+
+function copyPort() {
+  navigator.clipboard.writeText(document.getElementById('next-num').textContent);
+}
+
+// ── Registry panel ────────────────────────────────────────────
+async function loadApps() {
+  try {
+    const { apps } = await api('GET', '/api/apps');
+    const tb = document.getElementById('apps-tbody');
+    if (!apps.length) {
+      tb.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:40px; color:var(--muted); font-family:var(--mono); font-size:12px;">No apps registered yet</td></tr>`;
+      return;
+    }
+    tb.innerHTML = apps.map(a => {
+      const statusBadge = a.status === 'active'   ? '<span class="badge b-ok">active</span>'
+                        : a.status === 'reserved' ? '<span class="badge b-res">reserved</span>'
+                        : a.status === 'inactive' ? '<span class="badge b-unk">inactive</span>'
+                        : '<span class="badge b-unk">—</span>';
+      const rtBadge = a.runtime === 'docker'  ? '<span class="badge b-docker">docker</span>'
+                    : a.runtime === 'compose' ? '<span class="badge b-compose">compose</span>'
+                    : '<span class="badge b-pm2">pm2</span>';
+      return `<tr>
+        <td style="font-weight:600">${esc(a.name)}</td>
+        <td><span class="port-n c-${safeCat(a.category)}">${a.port}</span></td>
+        <td><span style="font-size:11px; color:var(--muted2)">${esc(a.category)||'—'}</span></td>
+        <td>${rtBadge}</td>
+        <td><span style="font-size:11px; color:var(--muted2)">${a.language||'—'}</span></td>
+        <td>${statusBadge}</td>
+        <td style="color:var(--muted); font-size:11px">${a.registeredAt ? new Date(a.registeredAt).toLocaleDateString() : '—'}</td>
+        <td>
+          <button class="btn btn-red" style="padding:4px 10px; font-size:10px;" onclick="removeApp('${esc(a.name)}')">Remove</button>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+async function removeApp(name) {
+  if (!confirm(`Remove '${name}' from registry?`)) return;
+  try {
+    await api('DELETE', `/api/apps/${name}`);
+    loadApps();
+  } catch(e) { alert(e.message); }
+}
+
+// ── Watcher panel ─────────────────────────────────────────────
+async function loadWatcherStatus() {
+  try {
+    const { mode, hasCapabilities, sshLoginAlertMode } = await api('GET', '/api/watcher/status');
+    updateModeUI(mode);
+    updateSshAlertUI(sshLoginAlertMode || 'new');
+    const banner = document.getElementById('cap-banner');
+    if (banner) banner.style.display = hasCapabilities === false ? 'block' : 'none';
+  } catch {}
+}
+
+function updateModeUI(mode) {
+  document.getElementById('mode-alert').classList.toggle('active', mode === 'alert');
+  document.getElementById('mode-lockdown').classList.toggle('active', mode === 'lockdown');
+  document.getElementById('mode-desc').textContent = mode === 'alert'
+    ? 'Unknown ports are flagged and you receive a push notification.'
+    : '⚠ Unknown ports are killed after the grace period and you are notified.';
+}
+
+async function setMode(mode) {
+  try {
+    await api('POST', '/api/watcher/mode', { mode });
+    updateModeUI(mode);
+  } catch(e) { alert(e.message); }
+}
+
+function updateSshAlertUI(mode) {
+  document.getElementById('ssh-new').classList.toggle('active', mode === 'new');
+  document.getElementById('ssh-all').classList.toggle('active', mode === 'all');
+  document.getElementById('ssh-off').classList.toggle('active', mode === 'off');
+  document.getElementById('ssh-alert-desc').textContent =
+      mode === 'off' ? 'Successful-login alerts off (failed logins still alert).'
+    : mode === 'all' ? 'Alerting on every successful SSH login.'
+    : 'Alerting on successful logins from new IPs only.';
+}
+
+async function setSshLoginAlerts(mode) {
+  try {
+    await api('POST', '/api/config/set', { key: 'ssh-login-alerts', value: mode });
+    updateSshAlertUI(mode);
+  } catch(e) { alert(e.message); }
+}
+
+// ── Audit log ─────────────────────────────────────────────────
+async function loadAudit() {
+  try {
+    const { entries } = await api('GET', '/api/audit?lines=100');
+    const wrap = document.getElementById('audit-wrap');
+    if (!entries.length) {
+      wrap.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted); font-family:var(--mono); font-size:12px;">No audit entries yet</div>`;
+      return;
+    }
+    wrap.innerHTML = entries.map(e => {
+      const evClass = e.event?.includes('KILL') ? 'kill'
+                    : e.event?.includes('AUTH')  ? 'auth'
+                    : e.event?.includes('FIX') || e.event?.includes('LAUNCH') ? 'fix'
+                    : '';
+      const details = Object.entries(e)
+        .filter(([k]) => !['ts','event'].includes(k))
+        .map(([k,v]) => `${k}=${JSON.stringify(v)}`).join(' ');
+      return `<div class="audit-entry">
+        <div class="audit-ts">${e.ts ? new Date(e.ts).toLocaleString() : '—'}</div>
+        <div class="audit-ev ${evClass}">${esc(e.event||'—')}</div>
+        <div class="audit-det">${esc(details)}</div>
+      </div>`;
+    }).join('');
+  } catch(e) { console.error(e); }
+}
+
+// ── Keyboard shortcuts ────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('auth-overlay').style.display !== 'none') {
+    doAuth();
+  }
+});
+
+// ── Poll session status every 30s ────────────────────────────
+setInterval(async () => {
+  if (!TOKEN) return;
+  try {
+    const st = await api('GET', '/api/auth/status');
+    if (!st.session?.active) { TOKEN = null; sessionStorage.removeItem('pm_token'); showAuthOverlay(); }
+  } catch {}
+}, 30000);
+
+
+// ── Deploy panel ───────────────────────────────────────────────
+document.getElementById('deploy-type').addEventListener('change', function() {
+  const type = this.value;
+  document.getElementById('deploy-name-field').style.display  = type === 'pm2' ? 'block' : 'none';
+  document.getElementById('deploy-cat-field').style.display   = type === 'static' ? 'none' : 'block';
+  document.getElementById('check-pm2').style.display          = type === 'pm2' ? 'block' : 'none';
+  document.getElementById('check-docker').style.display       = type === 'docker' ? 'block' : 'none';
+  document.getElementById('check-static').style.display       = type === 'static' ? 'block' : 'none';
+  document.getElementById('check-env').style.display          = type !== 'static' ? 'block' : 'none';
+});
+
+async function runDeploy() {
+  const type    = document.getElementById('deploy-type').value;
+  const dir     = document.getElementById('deploy-dir').value.trim();
+  const domain  = document.getElementById('deploy-domain').value.trim();
+  const name    = document.getElementById('deploy-name').value.trim();
+  const category= document.getElementById('deploy-cat').value;
+
+  if (!dir) { alert('Directory is required.'); return; }
+  if (type !== 'run' && !domain) { alert('Domain is required for this deploy type.'); return; }
+  if (type === 'pm2' && !name) { alert('App name is required for PM2 deploy.'); return; }
+
+  const btn = document.getElementById('deploy-btn');
+  btn.classList.add('loading'); btn.disabled = true;
+
+  const logEl = document.getElementById('deploy-log');
+  logEl.style.display = 'block';
+  logEl.innerHTML = '';
+
+  const appendLog = (msg) => {
+    const cls = msg.includes('[error]') ? 'll-err'
+              : msg.includes('✓')       ? 'll-ok'
+              : msg.includes('[warn]')  ? 'll-fix'
+              : msg.includes('[ssl]')   ? 'll-pm2'
+              : msg.includes('[nginx]') ? 'll-nginx'
+              : 'll-def';
+    logEl.innerHTML += `<div class="${cls}">${esc(msg)}</div>`;
+    logEl.scrollTop = logEl.scrollHeight;
+  };
+
+  try {
+    const res = await fetch('/api/deploy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-portman-token': TOKEN },
+      body: JSON.stringify({ type, dir, domain, name: name||null, category: category||null }),
+    });
+
+    const reader   = res.body.getReader();
+    const decoder  = new TextDecoder();
+    let   buf      = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const parts = buf.split('\n\n');
+      buf = parts.pop();
+      for (const part of parts) {
+        if (!part.startsWith('data:')) continue;
+        try {
+          const ev = JSON.parse(part.slice(5).trim());
+          if (ev.type === 'log')   appendLog(ev.msg);
+          if (ev.type === 'done')  appendLog('[ok] Deploy complete! → https://' + domain);
+          if (ev.type === 'error') appendLog('[error] ' + ev.error);
+        } catch {}
+      }
+    }
+  } catch(e) {
+    appendLog('[error] ' + e.message);
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+// ── Database panel ─────────────────────────────────────────────
+function onDbTypeChange() {
+  const type = document.getElementById('db-type').value;
+  document.getElementById('db-sql-fields').style.display   = type !== 'redis' ? 'block' : 'none';
+  document.getElementById('db-redis-fields').style.display = type === 'redis' ? 'block' : 'none';
+}
+
+async function createDb() {
+  const type     = document.getElementById('db-type').value;
+  const dbName   = document.getElementById('db-name').value.trim();
+  const dbUser   = document.getElementById('db-user').value.trim();
+  const dbPassword = document.getElementById('db-password').value;
+  const appName  = document.getElementById('db-redis-app').value.trim();
+
+  const payload = { type, dbName: dbName||null, dbUser: dbUser||null, dbPassword: dbPassword||null, appName: appName||null };
+
+  const resultEl = document.getElementById('db-result');
+  resultEl.style.display = 'block';
+  resultEl.innerHTML = '';
+
+  const appendLog = (msg) => {
+    const cls = msg.includes('[error]') ? 'll-err' : msg.includes('✓') ? 'll-ok' : 'll-def';
+    resultEl.innerHTML += `<div class="${cls}">${esc(msg)}</div>`;
+  };
+
+  try {
+    const result = await api('POST', '/api/db/create', payload);
+    for (const line of (result.log || [])) appendLog(line);
+
+    if (result.connections) {
+      document.getElementById('conn-pm2').textContent    = result.connections.pm2;
+      document.getElementById('conn-docker').textContent = result.connections.docker;
+      document.getElementById('conn-note').textContent   = result.connections.note || '';
+      document.getElementById('db-connections').style.display = 'block';
+    }
+    loadDbList();
+  } catch(e) {
+    appendLog('[error] ' + e.message);
+  }
+}
+
+async function loadDbList() {
+  try {
+    const data = await api('GET', '/api/db');
+    const el   = document.getElementById('db-list-content');
+    let html   = '';
+
+    const pgList = (data.postgres || []);
+    const myList = (data.mysql    || []);
+    const rdList = (data.redis    || []);
+
+    if (pgList.length) {
+      html += `<div style="color:var(--cyan); font-size:10px; letter-spacing:.12em; margin-bottom:6px; margin-top:8px;">POSTGRESQL</div>`;
+      for (const d of pgList) {
+        html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border);">
+          <span style="color:var(--text)">${esc(d.dbName)}</span>
+          <span style="color:var(--muted); font-size:11px">${esc(d.dbUser)}</span>
+        </div>`;
+      }
+    }
+
+    if (myList.length) {
+      html += `<div style="color:var(--cyan); font-size:10px; letter-spacing:.12em; margin-bottom:6px; margin-top:12px;">MYSQL</div>`;
+      for (const d of myList) {
+        html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border);">
+          <span style="color:var(--text)">${esc(d.dbName)}</span>
+          <span style="color:var(--muted); font-size:11px">${esc(d.dbUser)}</span>
+        </div>`;
+      }
+    }
+
+    if (rdList.length) {
+      html += `<div style="color:var(--cyan); font-size:10px; letter-spacing:.12em; margin-bottom:6px; margin-top:12px;">REDIS</div>`;
+      for (const d of rdList) {
+        const color = d.status === 'active' ? 'var(--green)' : 'var(--muted)';
+        html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border);">
+          <span style="color:${color}">DB ${d.dbIndex} → ${esc(d.appName)}</span>
+          <span style="color:var(--muted); font-size:11px">${d.status}</span>
+        </div>`;
+      }
+    }
+
+    el.innerHTML = html || '<span style="color:var(--muted)">No databases registered yet.</span>';
+  } catch(e) {
+    document.getElementById('db-list-content').textContent = 'Error: ' + e.message;
+  }
+}
+
+function copyText(elId) {
+  const text = document.getElementById(elId).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector(`#${elId}`).nextElementSibling;
+    if (btn) { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1500); }
+  });
+}
+
+
+// ── Ignored ports ─────────────────────────────────────────────
+async function loadIgnoredPorts() {
+  try {
+    const { ignoredPorts } = await api('GET', '/api/ignore');
+    const el = document.getElementById('ignored-ports-list');
+    if (!ignoredPorts?.length) {
+      el.innerHTML = '<span style="color:var(--muted)">No ports ignored. Click Auto-detect to find unknown ports.</span>';
+      return;
+    }
+    el.innerHTML = ignoredPorts.map(e => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border);">
+        <span style="color:var(--text); font-weight:600">${e.port}</span>
+        <span style="color:var(--muted2); font-size:11px; flex:1; margin-left:16px;">${esc(e.reason)}</span>
+        <span style="color:var(--muted); font-size:10px; margin-right:12px">${new Date(e.addedAt).toLocaleDateString()}</span>
+        <button class="btn btn-red" style="padding:3px 10px; font-size:10px;" onclick="removeIgnorePort(${e.port})">Remove</button>
+      </div>`).join('');
+  } catch(e) {
+    document.getElementById('ignored-ports-list').textContent = 'Error: ' + e.message;
+  }
+}
+
+async function addIgnorePort() {
+  const port   = parseInt(document.getElementById('ignore-port-input').value);
+  const reason = document.getElementById('ignore-reason-input').value.trim() || 'manual';
+  if (!port) { alert('Enter a port number.'); return; }
+  try {
+    await api('POST', '/api/ignore', { port, reason });
+    document.getElementById('ignore-port-input').value  = '';
+    document.getElementById('ignore-reason-input').value = '';
+    loadIgnoredPorts();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function removeIgnorePort(port) {
+  try {
+    await api('DELETE', `/api/ignore/${port}`);
+    loadIgnoredPorts();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function autoIgnore() {
+  try {
+    const result = await api('POST', '/api/ignore/auto', {});
+    if (result.added === 0) {
+      alert('No unknown ports found to auto-ignore.');
+    } else {
+      alert(`Auto-ignored ${result.added} port(s): ${result.ports.join(', ')}`);
+      loadIgnoredPorts();
+    }
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+// ── Settings ──────────────────────────────────────────────────
+async function loadSettingsValues() {
+  // Load plain config values to pre-populate non-secret fields
+  try {
+    const cfg = await api('GET', '/api/config');
+    if (cfg.vpsIp)       document.getElementById('settings-vps-ip').value    = cfg.vpsIp;
+    if (cfg.vpsIPv6)     document.getElementById('settings-vps-ipv6').value  = cfg.vpsIPv6;
+    if (cfg.ntfyBaseUrl) document.getElementById('settings-ntfy-url').value  = cfg.ntfyBaseUrl;
+    if (cfg.sslEmail)    document.getElementById('settings-ssl-email').value = cfg.sslEmail;
+  } catch {}
+  loadMobileDevices();
+}
+
+async function saveSetting(key, value) {
+  const statusId = {
+    'ssl-email':         'settings-ssl-email-status',
+    'vps-ip':            'settings-vps-ip-status',
+    'vps-ipv6':          'settings-vps-ipv6-status',
+    'ntfy-url':          'settings-ntfy-url-status',
+  }[key];
+  const statusEl = statusId ? document.getElementById(statusId) : null;
+  if (!value) { if (statusEl) { statusEl.style.color = 'var(--yellow)'; statusEl.textContent = 'Value is empty.'; } return; }
+  try {
+    const res = await api('POST', '/api/config/set', { key, value });
+    if (statusEl) { statusEl.style.color = 'var(--green)'; statusEl.textContent = '✓ ' + (res.message || 'Saved.'); }
+    setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 3000);
+  } catch(e) {
+    if (statusEl) { statusEl.style.color = 'var(--red)'; statusEl.textContent = '✗ ' + e.message; }
+  }
+}
+
+// ── Mobile Device Pairing ─────────────────────────────────────
+async function pairMobileDevice() {
+  const pubkey = document.getElementById('mobile-pair-pubkey').value.trim();
+  const deviceName = document.getElementById('mobile-pair-name').value.trim() || 'Mobile Device';
+  const statusEl = document.getElementById('mobile-pair-status');
+  if (!pubkey) { statusEl.style.color = 'var(--yellow)'; statusEl.textContent = 'Public key required.'; return; }
+  try {
+    await api('POST', '/api/mobile/pair', { pubkey, deviceName });
+    statusEl.style.color = 'var(--green)'; statusEl.textContent = '✓ Device paired.';
+    document.getElementById('mobile-pair-pubkey').value = '';
+    document.getElementById('mobile-pair-name').value = '';
+    setTimeout(() => { statusEl.textContent = ''; }, 3000);
+    loadMobileDevices();
+  } catch(e) {
+    statusEl.style.color = 'var(--red)'; statusEl.textContent = '✗ ' + e.message;
+  }
+}
+
+async function loadMobileDevices() {
+  const list = document.getElementById('mobile-devices-list');
+  if (!list) return;
+  try {
+    const { devices } = await api('GET', '/api/mobile/devices');
+    if (!devices.length) {
+      list.innerHTML = '<div style="font-size:12px; color:var(--muted2); padding:8px 0;">No devices paired yet.</div>';
+      return;
+    }
+    list.innerHTML = devices.map(d => `
+      <div style="display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--bg); border:1px solid var(--border); border-radius:6px; margin-bottom:6px;">
+        <span style="font-size:15px;">📱</span>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:500; color:var(--text);">${esc(d.deviceName)}</div>
+          <div style="font-family:var(--mono); font-size:10px; color:var(--muted2);">id: ${esc(d.id)} · paired ${new Date(d.pairedAt).toLocaleDateString()}</div>
+        </div>
+        <button class="btn btn-ghost" style="padding:5px 10px; font-size:11px; color:var(--red); border-color:#5a1f1f;" onclick="revokeMobileDevice('${esc(d.id)}', '${esc(d.deviceName)}')">Revoke</button>
+      </div>`).join('');
+  } catch(e) {
+    list.innerHTML = `<div style="font-size:12px; color:var(--red);">${esc(e.message)}</div>`;
+  }
+}
+
+async function revokeMobileDevice(id, name) {
+  if (!confirm(`Revoke device "${name}"?`)) return;
+  try {
+    await api('DELETE', `/api/mobile/devices/${id}`);
+    loadMobileDevices();
+  } catch(e) {
+    alert('Revoke failed: ' + e.message);
+  }
+}
+
+// ── Boot ──────────────────────────────────────────────────────
+(async () => {
+  if (TOKEN) {
+    try {
+      const st = await api('GET', '/api/auth/status');
+      if (st.session?.active) { onAuthenticated(st.session.expiresIn); return; }
+    } catch {}
+    TOKEN = null; sessionStorage.removeItem('pm_token');
+  }
+})();
+</script>
+</body>
+</html>

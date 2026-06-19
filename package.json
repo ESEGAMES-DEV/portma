@@ -1,0 +1,61 @@
+{
+  "name": "portma",
+  "version": "2.4.1",
+  "description": "Portma — secure VPS port manager, deployer, and security watcher with an encrypted mobile bridge (Portma Guard).",
+  "main": "index.js",
+  "bin": {
+    "portma": "index.js"
+  },
+  "files": [
+    "index.js",
+    "server.js",
+    "config.js",
+    "engine/",
+    "public/",
+    "scripts/",
+    "docs/",
+    "metrics-agent/main.go",
+    "metrics-agent/disk_linux.go",
+    "metrics-agent/disk_other.go",
+    "metrics-agent/go.mod",
+    "metrics-agent/README.md",
+    "metrics-agent/portma-metrics-linux-x64",
+    "metrics-agent/portma-metrics-linux-arm64",
+    "README.md",
+    "USAGE.md"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "postinstall": "node scripts/postinstall.js",
+    "build:agents": "node scripts/build-agents.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "preferGlobal": true,
+  "keywords": [
+    "vps",
+    "port-manager",
+    "deploy",
+    "pm2",
+    "docker",
+    "nginx",
+    "security",
+    "watcher",
+    "ntfy",
+    "self-hosted",
+    "devops"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^11.0.0",
+    "express": "^4.18.2",
+    "js-yaml": "^4.1.0",
+    "node-fetch": "^2.7.0",
+    "open": "^8.4.2",
+    "otplib": "^12.0.1",
+    "qrcode-terminal": "^0.12.0",
+    "ws": "^8.14.2"
+  }
+}
